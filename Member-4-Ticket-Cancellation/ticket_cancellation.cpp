@@ -1,0 +1,6 @@
+#include "railway.hpp"
+void module4(App&a){while(true){cout<<"\n--- CANCELLATION & WAITING LIST (Queue + Stack) ---\n1 Cancel booking  2 View waiting list  3 Last cancelled booking  0 Back\n";int c=number("Choice: ");if(!c)return;
+ if(c==1){int id=number("Booking ID: ");auto*b=a.booking(id);if(!b||b->status!="CONFIRMED"){cout<<"Active booking not found.\n";continue;}b->status="CANCELLED";a.cancelled.push(id);cout<<"Booking cancelled. Seat "<<b->seat<<" released.\n";auto*t=a.train(b->trainId);while(t&&!a.waiting.empty()){auto w=a.waiting.front();if(w.trainId!=b->trainId)break;a.waiting.pop();if(!a.passenger(w.passengerId))continue;b->status="CANCELLED";Booking nb{a.nextBooking++,w.passengerId,w.trainId,b->seat,"CONFIRMED",t->fare};a.bookings.push_back(nb);cout<<"Waiting passenger "<<w.passengerId<<" allocated seat "<<nb.seat<<". New booking ID: "<<nb.id<<'\n';break;}}
+ else if(c==2){auto q=a.waiting;if(q.empty())cout<<"Waiting list empty.\n";while(!q.empty()){auto w=q.front();q.pop();cout<<"Passenger "<<w.passengerId<<" | Train "<<w.trainId<<'\n';}}
+ else if(c==3){if(a.cancelled.empty())cout<<"No cancellations yet.\n";else cout<<"Most recently cancelled booking: "<<a.cancelled.top()<<'\n';}
+ else cout<<"Invalid choice.\n";}}
